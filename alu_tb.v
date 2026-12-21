@@ -3,7 +3,9 @@ module alu_tb;
     reg[1:0] op;
     wire [31:0] result;
     wire zero;
+
     alu inst1(.a(a),.b(b),.op(op),.result(result),.zero(zero));
+    
     initial begin
         a=5;
         b=3;
