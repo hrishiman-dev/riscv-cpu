@@ -7,18 +7,20 @@ module cpu_tb;
 
     initial begin
         reset = 1;
-        inst_cpu.inst_rf.regs[2]=5;
-        inst_cpu.inst_rf.regs[3]=3;
-        inst_cpu.inst_rf.regs[5]=10;
-        inst_cpu.inst_rf.regs[6]=4;
         #12; reset = 0;
 
-        @(posedge clk); #1;
-        if (inst_cpu.inst_rf.regs[1]== 8) $display("PASS: add worked, x1 = %d", inst_cpu.inst_rf.regs[1]); else $display("FAIL");
+        repeat (3) @(posedge clk);
+        #1;
 
-        @(posedge clk); #1;
-        if (inst_cpu.inst_rf.regs[4]== 6) $display("PASS: sub worked, x4 = %d", inst_cpu.inst_rf.regs[4]); else $display("FAIL");
-
+        if (inst_cpu.inst_rf.regs[1] === 32'd1024 &&
+            inst_cpu.inst_rf.regs[2] === 32'd1019 &&
+            inst_cpu.inst_rf.regs[3] === 32'd5)
+            $display("PASS: ADDI, ADDI, SUB");
+        else
+            $display("FAIL: x1=%0d x2=%0d x3=%0d",
+                    inst_cpu.inst_rf.regs[1],
+                    inst_cpu.inst_rf.regs[2],
+                    inst_cpu.inst_rf.regs[3]);
         $finish;
     end
 endmodule
