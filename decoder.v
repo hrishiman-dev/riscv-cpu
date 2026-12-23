@@ -6,7 +6,8 @@ module decoder(
     output [6:0] funct7,
     output reg[2:0] alu_op,
     output use_imm,
-    output reg valid
+    output reg valid,
+    output reg mem_read, mem_write
 );
     assign opcode = instr[6:0];
     assign rd = instr[11:7];
@@ -14,11 +15,13 @@ module decoder(
     assign rs1 = instr[19:15];
     assign rs2 = instr[24:20];
     assign funct7 = instr[31:25];
-    assign use_imm = (opcode == 7'h13);
+    assign use_imm = (opcode == 7'h13 || opcode == 7'h03 || opcode == 7'h23);
 
     always @(*) begin
         alu_op = 3'd0;
         valid  = 1'b1;
+        mem_read  = 1'b0;
+        mem_write = 1'b0;
         case (opcode)
             7'h33: begin
                 case ({funct7, funct3})
@@ -36,6 +39,18 @@ module decoder(
                     3'b111: alu_op = 3'd2; // ANDI
                     3'b110: alu_op = 3'd3; // ORI
                     3'b100: alu_op = 3'd4; // XORI
+                    default: valid = 1'b0;
+                endcase
+            end
+            7'h03: begin
+                case (funct3)
+                    3'b010: mem_read = 1'b1; // LW: ALU adds base + offset
+                    default: valid = 1'b0;
+                endcase
+            end
+            7'h23: begin
+                case (funct3)
+                    3'b010: mem_write = 1'b1; // SW: ALU adds base + offset
                     default: valid = 1'b0;
                 endcase
             end
