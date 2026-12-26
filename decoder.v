@@ -7,7 +7,8 @@ module decoder(
     output reg[2:0] alu_op,
     output use_imm,
     output reg valid,
-    output reg mem_read, mem_write
+    output reg mem_read, mem_write,
+    output reg branch, branch_ne
 );
     assign opcode = instr[6:0];
     assign rd = instr[11:7];
@@ -22,6 +23,8 @@ module decoder(
         valid  = 1'b1;
         mem_read  = 1'b0;
         mem_write = 1'b0;
+        branch    = 1'b0;
+        branch_ne = 1'b0;
         case (opcode)
             7'h33: begin
                 case ({funct7, funct3})
@@ -51,6 +54,13 @@ module decoder(
             7'h23: begin
                 case (funct3)
                     3'b010: mem_write = 1'b1; // SW: ALU adds base + offset
+                    default: valid = 1'b0;
+                endcase
+            end
+            7'h63: begin
+                case (funct3)
+                    3'b000: begin branch = 1'b1; alu_op = 3'd1; end // BEQ: rs1 - rs2
+                    3'b001: begin branch = 1'b1; branch_ne = 1'b1; alu_op = 3'd1; end // BNE
                     default: valid = 1'b0;
                 endcase
             end

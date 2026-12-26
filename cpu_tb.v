@@ -7,7 +7,12 @@ module cpu_tb;
 
     initial begin
         reset = 1;
-        #12; reset = 0;
+
+        #1;
+        inst_cpu.inst_imem.mem[0] = 32'h40000093; // addi x1, x0, 1024
+        inst_cpu.inst_imem.mem[1] = 32'hffb08113; // addi x2, x1, -5
+        inst_cpu.inst_imem.mem[2] = 32'h402081b3; // sub  x3, x1, x2
+        #11; reset = 0;
 
         repeat (3) @(posedge clk);
         #1;
